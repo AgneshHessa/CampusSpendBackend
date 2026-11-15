@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | CampusSpend</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <h2>CampusSpend</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">▦ <span>Dashboard</span></a>
+            <a href="transactions.html">↔ <span>Transactions</span></a>
+            <a href="budget.html">◷ <span>Budgets</span></a>
+            <a href="reports.html">▤ <span>Reports</span></a>
+            <a href="goals.html">◎ <span>Savings Goals</span></a>
+        </nav>
+
+        <p class="menu-heading">ACCOUNT</p>
+
+        <nav class="sidebar-nav">
+            <a href="profile-view.html" class="active">👤 <span>Profile</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="avatar" id="sidebarAvatar">CS</div>
+            <div>
+                <strong id="sidebarName">Student Account</strong>
+                <small id="sidebarEmail">CampusSpend User</small>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="profile-main">
+
+        <header class="profile-header">
+            <div>
+                <p class="breadcrumb">CampusSpend / Profile</p>
+                <h1>My Profile</h1>
+                <p class="page-subtitle">
+                    View your personal information and account details.
+                </p>
+            </div>
+        </header>
+
+        <!-- Profile Overview -->
+        <section class="profile-overview">
+
+            <div class="profile-avatar" id="profileAvatar">CS</div>
+
+            <div class="profile-overview-details">
+                <h2 id="overviewName">Loading...</h2>
+                <p id="overviewEmail">Loading...</p>
+                <span class="profile-badge">CampusSpend User</span>
+            </div>
+
+        </section>
+
+        <!-- Personal Information -->
+        <section class="profile-panel">
+
+            <div class="panel-heading">
+                <h2>Personal Information</h2>
+                <p>Your registered account information.</p>
+            </div>
+
+            <div class="profile-form-grid">
+
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <p class="profile-view-value" id="viewFullName">Loading...</p>
+                </div>
+
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <p class="profile-view-value" id="viewEmail">Loading...</p>
+                </div>
+
+                <div class="input-group">
+                    <label>College / University</label>
+                    <p class="profile-view-value" id="viewCollege">Loading...</p>
+                </div>
+
+                <div class="input-group">
+                    <label>Course</label>
+                    <p class="profile-view-value" id="viewCourse">Loading...</p>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a href="profile.html" class="primary-btn">
+                    Update Profile
+                </a>
+            </div>
+
+        </section>
+
+        <!-- Application Preferences -->
+        <section class="profile-panel">
+
+            <div class="panel-heading">
+                <h2>Application Preferences</h2>
+                <p>Your current CampusSpend preferences.</p>
+            </div>
+
+            <div class="preference-row">
+                <div>
+                    <h3>Currency</h3>
+                    <p id="viewCurrency">Loading...</p>
+                </div>
+            </div>
+
+            <div class="preference-row">
+                <div>
+                    <h3>Monthly Budget Reminders</h3>
+                    <p id="viewBudgetReminder">Loading...</p>
+                </div>
+            </div>
+
+            <div class="preference-row">
+                <div>
+                    <h3>Low Savings Reminder</h3>
+                    <p id="viewSavingsReminder">Loading...</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Standalone Logout Button -->
+        <div class="logout-actions">
+            <button type="button" id="logoutBtn" class="profile-logout-btn">
+                <span class="logout-icon">↪</span>
+                <span>Log Out</span>
+            </button>
+        </div>
+
+        <p id="profileMessage" class="profile-message" role="status"></p>
+
+    </main>
+
+</div>
+<!-- Logout Confirmation Popup -->
+<div class="logout-modal" id="logoutModal">
+    <div class="logout-modal-content">
+        <div class="logout-modal-icon">↪</div>
+
+        <h2>Confirm Logout</h2>
+
+        <p>Are you sure you want to log out?</p>
+
+        <div class="logout-modal-actions">
+            <button type="button" id="cancelLogout">
+                Cancel
+            </button>
+
+            <button type="button" id="confirmLogout">
+                Yes, Log Out
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/profile-view.js"></script>
+
+</body>
+</html>
