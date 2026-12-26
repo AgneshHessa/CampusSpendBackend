@@ -145,12 +145,23 @@
 
         </section>
 
-        <!-- Standalone Logout Button -->
+        <!-- Account Actions -->
         <div class="logout-actions">
-            <button type="button" id="logoutBtn" class="profile-logout-btn">
+
+            <button type="button"
+                    id="deleteAccountBtn"
+                    class="profile-delete-btn">
+                <span>✕</span>
+                <span>Delete Account</span>
+            </button>
+
+            <button type="button"
+                    id="logoutBtn"
+                    class="profile-logout-btn">
                 <span class="logout-icon">↪</span>
                 <span>Log Out</span>
             </button>
+
         </div>
 
         <p id="profileMessage" class="profile-message" role="status"></p>
@@ -158,9 +169,11 @@
     </main>
 
 </div>
+
 <!-- Logout Confirmation Popup -->
 <div class="logout-modal" id="logoutModal">
     <div class="logout-modal-content">
+
         <div class="logout-modal-icon">↪</div>
 
         <h2>Confirm Logout</h2>
@@ -168,6 +181,7 @@
         <p>Are you sure you want to log out?</p>
 
         <div class="logout-modal-actions">
+
             <button type="button" id="cancelLogout">
                 Cancel
             </button>
@@ -175,7 +189,43 @@
             <button type="button" id="confirmLogout">
                 Yes, Log Out
             </button>
+
         </div>
+
+    </div>
+</div>
+
+<!-- Delete Account Confirmation Popup -->
+<div class="delete-modal" id="deleteModal">
+    <div class="delete-modal-content">
+
+        <div class="delete-modal-icon">!</div>
+
+        <h2>Delete Account?</h2>
+
+        <p>
+            Are you sure you want to permanently delete your
+            CampusSpend account?
+        </p>
+
+        <p class="delete-warning">
+            All your personal information, transactions, budgets
+            and savings goals will be permanently deleted.
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-modal-actions">
+
+            <button type="button" id="cancelDelete">
+                Cancel
+            </button>
+
+            <button type="button" id="confirmDelete">
+                Yes, Delete Account
+            </button>
+
+        </div>
+
     </div>
 </div>
 

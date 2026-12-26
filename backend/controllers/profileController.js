@@ -196,7 +196,73 @@ const updateProfile = async (req, res) => {
 };
 
 
+// =====================================
+// 3. DELETE STUDENT ACCOUNT
+// =====================================
+
+const deleteAccount = async (req, res) => {
+    let client;
+
+    try {
+        const userId = req.user.user_id;
+        client = await pool.connect();
+
+        await client.query("BEGIN");
+
+        // Delete the user's account.
+        // Foreign-key CASCADE constraints should remove
+        // dependent records where configured.
+        const result = await client.query(
+            `DELETE FROM users
+             WHERE user_id = $1
+             RETURNING user_id`,
+            [userId]
+        );
+
+        if (result.rowCount === 0) {
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                message: "Account not found."
+            });
+        }
+
+        await client.query("COMMIT");
+
+        // Destroy the logged-in session
+        req.session.destroy((error) => {
+            if (error) {
+                console.error("Session destruction error:", error);
+
+                return res.status(500).json({
+                    message: "Account deleted, but session cleanup failed. Please log in again."
+                });
+            }
+
+            res.clearCookie("campusspend.sid");
+
+            return res.status(200).json({
+                message: "Account deleted successfully."
+            });
+        });
+
+    } catch (error) {
+        await client.query("ROLLBACK").catch(() => {});
+
+        console.error("Delete account error:", error);
+
+        return res.status(500).json({
+            message: "Unable to delete account. Please try again."
+        });
+
+    } finally {
+        client.release();
+    }
+};
+
+
 module.exports = {
     getProfile,
-    updateProfile
+    updateProfile,
+    deleteAccount
 };

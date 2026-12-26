@@ -161,21 +161,13 @@
                 <div class="section-header">
                     <div>
                         <h2>Monthly Spending</h2>
-                        <p>Your spending overview for the last six months</p>
+                        <p>Your spending overview from January to December</p>
                     </div>
-
                     <span class="small-badge">Overview</span>
                 </div>
 
                 <div class="chart-container">
-                    <div class="chart-y-labels">
-                        <span>₹5,000</span>
-                        <span>₹4,000</span>
-                        <span>₹3,000</span>
-                        <span>₹2,000</span>
-                        <span>₹1,000</span>
-                        <span>₹0</span>
-                    </div>
+                    <div class="chart-y-labels" id="chartYLabels"></div>
 
                     <div class="chart-area">
                         <div class="chart-grid-lines">
@@ -187,37 +179,7 @@
                             <span></span>
                         </div>
 
-                        <div class="chart-bars" id="spendingChart">
-                            <div class="chart-column">
-                                <div class="chart-bar" style="height: 35%"></div>
-                                <span>May</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="chart-bar" style="height: 50%"></div>
-                                <span>Jun</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="chart-bar" style="height: 42%"></div>
-                                <span>Jul</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="chart-bar" style="height: 70%"></div>
-                                <span>Aug</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="chart-bar" style="height: 55%"></div>
-                                <span>Sep</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="chart-bar current-bar" style="height: 30%"></div>
-                                <span>Oct</span>
-                            </div>
-                        </div>
+                        <div class="chart-bars" id="spendingChart"></div>
                     </div>
                 </div>
             </article>

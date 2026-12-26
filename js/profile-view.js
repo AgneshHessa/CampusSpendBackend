@@ -4,9 +4,13 @@ const API_URL = "http://127.0.0.1:3000/api";
 document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
     setupLogout();
+    setupDeleteAccount();
 });
 
-// Fetch logged-in student's profile
+// =====================================
+// LOAD PROFILE
+// =====================================
+
 async function loadProfile() {
     try {
         const response = await fetch(`${API_URL}/profile`, {
@@ -24,8 +28,6 @@ async function loadProfile() {
         }
 
         const result = await response.json();
-
-        // Support either a direct profile object or { profile: {...} }
         const profile = result.profile || result;
 
         displayProfile(profile);
@@ -38,7 +40,10 @@ async function loadProfile() {
     }
 }
 
-// Display profile information
+// =====================================
+// DISPLAY PROFILE
+// =====================================
+
 function displayProfile(profile) {
 
     const fullName = profile.full_name || "Not provided";
@@ -62,7 +67,7 @@ function displayProfile(profile) {
     document.getElementById("viewSavingsReminder").textContent =
         profile.savings_reminder ? "Enabled" : "Disabled";
 
-    // Generate initials for avatars
+    // Generate initials
     const initials = fullName === "Not provided"
         ? "CS"
         : fullName
@@ -79,7 +84,12 @@ function displayProfile(profile) {
     document.getElementById("sidebarEmail").textContent = email;
 }
 
+// =====================================
+// LOGOUT FUNCTIONALITY
+// =====================================
+
 function setupLogout() {
+
     const logoutButton = document.getElementById("logoutBtn");
     const logoutModal = document.getElementById("logoutModal");
     const cancelLogout = document.getElementById("cancelLogout");
@@ -98,6 +108,7 @@ function setupLogout() {
 
     // Confirm logout
     confirmLogout.addEventListener("click", async () => {
+
         try {
             confirmLogout.disabled = true;
 
@@ -114,15 +125,102 @@ function setupLogout() {
 
         } catch (error) {
             console.error("Logout error:", error);
+
             alert("Unable to log out. Please try again.");
+
             confirmLogout.disabled = false;
         }
     });
 
-    // Close popup when clicking outside
+    // Close popup outside
     logoutModal.addEventListener("click", (event) => {
         if (event.target === logoutModal) {
             logoutModal.classList.remove("show");
+        }
+    });
+}
+
+// =====================================
+// DELETE ACCOUNT FUNCTIONALITY
+// =====================================
+
+function setupDeleteAccount() {
+
+    const deleteButton = document.getElementById("deleteAccountBtn");
+    const deleteModal = document.getElementById("deleteModal");
+    const cancelDelete = document.getElementById("cancelDelete");
+    const confirmDelete = document.getElementById("confirmDelete");
+
+    if (!deleteButton || !deleteModal || !cancelDelete || !confirmDelete) {
+        console.error("Delete account HTML elements are missing.");
+        return;
+    }
+
+    // Keep the rest of your existing function unchanged.
+
+    // Open delete confirmation popup
+    deleteButton.addEventListener("click", () => {
+        deleteModal.classList.add("show");
+    });
+
+    // Cancel account deletion
+    cancelDelete.addEventListener("click", () => {
+        deleteModal.classList.remove("show");
+    });
+
+    // Close popup when clicking outside
+    deleteModal.addEventListener("click", (event) => {
+        if (event.target === deleteModal) {
+            deleteModal.classList.remove("show");
+        }
+    });
+
+    // Confirm account deletion
+    confirmDelete.addEventListener("click", async () => {
+
+        const originalText = confirmDelete.textContent;
+
+        try {
+
+            confirmDelete.disabled = true;
+            deleteButton.disabled = true;
+
+            confirmDelete.textContent = "Deleting...";
+
+            // Send account deletion request
+            const response = await fetch(`${API_URL}/profile/account`, {
+                method: "DELETE",
+                credentials: "include"
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (response.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to delete your account."
+                );
+            }
+
+            // Account successfully deleted
+            alert("Your CampusSpend account has been permanently deleted.");
+
+            // Redirect to login page
+            window.location.href = "login.html";
+
+        } catch (error) {
+
+            console.error("Account deletion error:", error);
+
+            alert(error.message || "Something went wrong. Please try again.");
+
+            confirmDelete.disabled = false;
+            deleteButton.disabled = false;
+            confirmDelete.textContent = originalText;
         }
     });
 }

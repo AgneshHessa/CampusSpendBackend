@@ -20,7 +20,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Get current month
     const today = new Date();
 
     const monthStart =
@@ -65,7 +64,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const budgetData = await budgetResponse.json();
 
-        // Support either a direct row or an object containing a budget
         const budgetRecord = budgetData.budget || budgetData;
         const budget = Number(budgetRecord.amount) || 0;
 
@@ -134,7 +132,127 @@ document.addEventListener("DOMContentLoaded", async function () {
         document.getElementById("budgetCircle").style.background =
             `conic-gradient(#5367e8 ${percentage}%, #edf0f7 ${percentage}%)`;
 
-        // 5. Display recent transactions
+        // 5. Generate dynamic January-December spending chart
+        const months = [
+            "Jan", "Feb", "Mar", "Apr",
+            "May", "Jun", "Jul", "Aug",
+            "Sep", "Oct", "Nov", "Dec"
+        ];
+
+        const monthlySpending = Array(12).fill(0);
+        const currentYear = today.getFullYear();
+
+        transactions.forEach(function (transaction) {
+
+            if (
+                transaction.transaction_type !== "expense" ||
+                !transaction.expense_date
+            ) {
+                return;
+            }
+
+            // Read the date without timezone shifting
+            const datePart = String(transaction.expense_date).slice(0, 10);
+            const dateParts = datePart.split("-");
+
+            if (dateParts.length !== 3) return;
+
+            const year = Number(dateParts[0]);
+            const month = Number(dateParts[1]);
+
+            if (
+                year === currentYear &&
+                month >= 1 &&
+                month <= 12
+            ) {
+                monthlySpending[month - 1] +=
+                    Number(transaction.amount) || 0;
+            }
+        });
+
+        const maxSpending = Math.max(...monthlySpending);
+
+        // Calculate a suitable Y-axis scale
+        let step;
+
+        if (maxSpending === 0) {
+            step = 1000;
+        } else {
+            const rawStep = maxSpending / 5;
+            const magnitude = Math.pow(
+                10,
+                Math.floor(Math.log10(rawStep))
+            );
+
+            const normalized = rawStep / magnitude;
+
+            let niceNumber;
+
+            if (normalized <= 1) {
+                niceNumber = 1;
+            } else if (normalized <= 2) {
+                niceNumber = 2;
+            } else if (normalized <= 5) {
+                niceNumber = 5;
+            } else {
+                niceNumber = 10;
+            }
+
+            step = niceNumber * magnitude;
+        }
+
+        const axisMaximum = step * 5;
+
+        // Update Y-axis labels
+        const yLabels = document.getElementById("chartYLabels");
+
+        if (yLabels) {
+            yLabels.innerHTML = "";
+
+            for (let i = 5; i >= 0; i--) {
+                const label = document.createElement("span");
+
+                label.textContent = currency.format(step * i);
+
+                yLabels.appendChild(label);
+            }
+        }
+
+        // Generate all 12 monthly bars
+        const chart = document.getElementById("spendingChart");
+
+        if (chart) {
+            chart.innerHTML = "";
+
+            monthlySpending.forEach(function (amount, index) {
+
+                const column = document.createElement("div");
+                column.className = "chart-column";
+
+                const bar = document.createElement("div");
+                bar.className = "chart-bar";
+
+                const barHeight = (amount / axisMaximum) * 100;
+
+                bar.style.height = barHeight + "%";
+
+                if (index === today.getMonth()) {
+                    bar.classList.add("current-bar");
+                }
+
+                bar.title = months[index] + ": " + currency.format(amount);
+
+                const monthLabel = document.createElement("span");
+                monthLabel.textContent = months[index];
+
+                column.appendChild(bar);
+                column.appendChild(monthLabel);
+
+                chart.appendChild(column);
+            });
+        }
+
+        // 6. Display recent transactions
         const transactionTable =
             document.getElementById("recentTransactions");
 
@@ -212,7 +330,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
         }
 
-        // 6. Remove the demo-data message
+        // 7. Update transaction message
         const note = document.querySelector(".transaction-note");
 
         if (note) {
