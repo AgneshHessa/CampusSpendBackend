@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:3000/api";
+const API_URL = "https://campusspend-backend-j6dv.onrender.com/api";
 
 document.addEventListener("DOMContentLoaded", () => {
     loadProfile();

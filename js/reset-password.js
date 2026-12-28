@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:3000/api";
+const API_URL = "https://campusspend-backend-j6dv.onrender.com/api";
 
 const form = document.getElementById("resetPasswordForm");
 const message = document.getElementById("resetPasswordMessage");

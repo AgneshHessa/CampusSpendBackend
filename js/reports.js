@@ -1,7 +1,7 @@
 
 // CampusSpend Reports
 
-const API_URL = "http://127.0.0.1:3000/api";
+const API_URL = "https://campusspend-backend-j6dv.onrender.com/api";
 
 const MONTHLY_BUDGET_KEY = "campusSpendMonthlyBudget";
 

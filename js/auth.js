@@ -59,7 +59,7 @@ if (loginForm) {
         }
 
         try {
-            const response = await fetch("http://127.0.0.1:3000/api/auth/login", {
+            const response = await fetch("https://campusspend-backend-j6dv.onrender.com/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -129,7 +129,7 @@ if (registerForm) {
         }
 
         try {
-            const response = await fetch("http://127.0.0.1:3000/api/auth/register", {
+            const response = await fetch("https://campusspend-backend-j6dv.onrender.com/api/auth/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

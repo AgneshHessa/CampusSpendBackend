@@ -1,6 +1,6 @@
 // CampusSpend Savings Goals - PostgreSQL Backend
 
-const API_URL = "http://127.0.0.1:3000/api";
+const API_URL = "https://campusspend-backend-j6dv.onrender.com/api";
 
 // HTML elements
 const goalFormPanel = document.getElementById("goalFormPanel");

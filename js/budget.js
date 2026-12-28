@@ -1,7 +1,7 @@
 
 // CampusSpend Budget Management - PostgreSQL Version
 
-const API_URL = "http://127.0.0.1:3000/api";
+const API_URL = "https://campusspend-backend-j6dv.onrender.com/api";
 
 const budgetMonth = document.getElementById("budgetMonth");
 const monthlyBudgetInput = document.getElementById("monthlyBudget");
