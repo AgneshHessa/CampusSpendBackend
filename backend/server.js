@@ -143,6 +143,6 @@ app.get("/check-tables", async (req, res) => {
 });
 
 // 9. Start server
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log(`CampusSpend server running on port ${PORT}`);
 });
