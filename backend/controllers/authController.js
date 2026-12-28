@@ -44,7 +44,7 @@ if (
 }
 
 // Validate password length.
-if (password.length < 6 || password.length > 128) {
+if (password.length < 12 || password.length > 128) {
     return res.status(400).json({
         message: "Password must be between 12 and 128 characters."
     });
@@ -194,6 +194,7 @@ if (password.length < 12 || password.length > 128) {
         });
     }
 };
+
 // Request a password reset
 const requestPasswordReset = async (req, res) => {
     try {
@@ -206,7 +207,6 @@ const requestPasswordReset = async (req, res) => {
         }
 
         const normalizedEmail = email.trim().toLowerCase();
-
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (
@@ -218,12 +218,41 @@ const requestPasswordReset = async (req, res) => {
             });
         }
 
+        // Check SMTP configuration before generating a reset token.
+        const requiredSMTP = [
+            "SMTP_HOST",
+            "SMTP_PORT",
+            "SMTP_USER",
+            "SMTP_PASS"
+        ];
+
+        const missingSMTP = requiredSMTP.filter(
+            key => !process.env[key]
+        );
+
+        if (missingSMTP.length > 0) {
+            console.error("Missing SMTP configuration:", missingSMTP);
+
+            return res.status(503).json({
+                message: "Password reset email service is not configured."
+            });
+        }
+
+        const smtpPort = Number(process.env.SMTP_PORT);
+
+        if (!Number.isInteger(smtpPort) || smtpPort <= 0) {
+            console.error("Invalid SMTP_PORT configuration.");
+
+            return res.status(503).json({
+                message: "Password reset email service is unavailable."
+            });
+        }
+
         const result = await pool.query(
             "SELECT user_id, email FROM users WHERE email = $1",
             [normalizedEmail]
         );
 
-        // Use the same response whether the account exists or not.
         const message =
             "If an account exists with this email, a reset link will be sent.";
 
@@ -236,13 +265,13 @@ const requestPasswordReset = async (req, res) => {
         // Generate a secure random token.
         const resetToken = crypto.randomBytes(32).toString("hex");
 
-        // Store only the token hash in the database.
+        // Store only the SHA-256 hash in the database.
         const tokenHash = crypto
             .createHash("sha256")
             .update(resetToken)
             .digest("hex");
 
-        // Invalidate previous unused reset tokens for this user.
+        // Invalidate previous unused tokens.
         await pool.query(
             `UPDATE password_reset_tokens
              SET used_at = CURRENT_TIMESTAMP
@@ -250,7 +279,7 @@ const requestPasswordReset = async (req, res) => {
             [user.user_id]
         );
 
-        // Token expires in 15 minutes.
+        // Create a token that expires in 15 minutes.
         await pool.query(
             `INSERT INTO password_reset_tokens
              (user_id, token_hash, expires_at)
@@ -260,33 +289,56 @@ const requestPasswordReset = async (req, res) => {
 
         const transporter = nodemailer.createTransport({
             host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT),
-            secure: process.env.SMTP_SECURE === "true",
+            port: smtpPort,
+            secure: process.env.SMTP_SECURE
+                ? process.env.SMTP_SECURE === "true"
+                : smtpPort === 465,
             auth: {
                 user: process.env.SMTP_USER,
                 pass: process.env.SMTP_PASS
-            }
+            },
+            connectionTimeout: 15000,
+            greetingTimeout: 15000,
+            socketTimeout: 20000
         });
 
+        const frontendURL = (
+            process.env.FRONTEND_URL ||
+            "https://campus-spend-frontend.vercel.app"
+        ).replace(/\/+$/, "");
+
         const resetLink =
-            `${process.env.FRONTEND_URL}/CampusSpend-main/reset-password.html?token=${resetToken}`;
+            `${frontendURL}/reset-password.html?token=${resetToken}`;
 
         try {
             await transporter.sendMail({
-                from: process.env.SMTP_FROM,
+                from: process.env.SMTP_FROM || process.env.SMTP_USER,
                 to: user.email,
                 subject: "CampusSpend Password Reset",
-                text: `You requested a password reset. Open this link within 15 minutes:\n\n${resetLink}\n\nIf you did not request this, ignore this email.`
+                text:
+                    `You requested a password reset.\n\n` +
+                    `Open this link within 15 minutes:\n\n` +
+                    `${resetLink}\n\n` +
+                    `If you did not request this, ignore this email.`
             });
+
         } catch (emailError) {
-            // Remove the unused token if email delivery fails.
+            // Remove the token if email delivery fails.
             await pool.query(
                 `DELETE FROM password_reset_tokens
-                WHERE token_hash = $1 AND used_at IS NULL`,
+                 WHERE token_hash = $1 AND used_at IS NULL`,
                 [tokenHash]
             );
 
-            throw emailError;
+            console.error("SMTP delivery error:", {
+                message: emailError.message,
+                code: emailError.code,
+                responseCode: emailError.responseCode
+            });
+
+            return res.status(503).json({
+                message: "Unable to send the reset email. Please try again later."
+            });
         }
 
         return res.status(200).json({ message });
@@ -299,6 +351,7 @@ const requestPasswordReset = async (req, res) => {
         });
     }
 };
+
 // Reset an existing user's password
 const resetPassword = async (req, res) => {
     try {
