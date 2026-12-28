@@ -5,24 +5,45 @@ const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
 
 require("dotenv").config();
+
 if (!process.env.SESSION_SECRET) {
-    throw new Error("SESSION_SECRET is missing from the .env file.");
+    throw new Error("SESSION_SECRET environment variable is missing.");
 }
 
 const pool = require("./db");
+
 const authRoutes = require("./routes/authRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const budgetRoutes = require("./routes/budgetRoutes");
 const categoryBudgetRoutes = require("./routes/categoryBudgetRoutes");
 const goalRoutes = require("./routes/goalRoutes");
 const profileRoutes = require("./routes/profileRoutes");
+const requireAuth = require("./middleware/authMiddleware");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const isProduction = process.env.NODE_ENV === "production";
+
+// Render runs behind a reverse proxy.
+if (isProduction) {
+    app.set("trust proxy", 1);
+}
 
 // 1. CORS configuration
+const allowedOrigins = [
+    "http://127.0.0.1:5501",
+    "http://localhost:5501",
+    "https://campus-spend-frontend.vercel.app"
+];
+
 app.use(cors({
-    origin: "http://127.0.0.1:5501",
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true
 }));
 
@@ -45,34 +66,34 @@ app.use(session({
 
     cookie: {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
         maxAge: 24 * 60 * 60 * 1000
     }
 }));
 
-// 4. Authentication routes
+// 4. Authentication and application routes
 app.use("/api/auth", authRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/budgets", budgetRoutes);
 app.use("/api/budgets", categoryBudgetRoutes);
 app.use("/api/goals", goalRoutes);
 app.use("/api/profile", profileRoutes);
-const requireAuth = require("./middleware/authMiddleware");
 
-
+// 5. Protected route
 app.get("/api/protected", requireAuth, (req, res) => {
     res.json({
         message: "You are logged in!",
         user: req.user
     });
 });
-// 5. Home route
+
+// 6. Home route
 app.get("/", (req, res) => {
     res.send("CampusSpend Backend is running!");
 });
 
-// 6. Test PostgreSQL connection
+// 7. Test PostgreSQL connection
 app.get("/test-db", async (req, res) => {
     try {
         const result = await pool.query("SELECT NOW()");
@@ -83,7 +104,7 @@ app.get("/test-db", async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error.message);
+        console.error("Database error:", error.message);
 
         res.status(500).json({
             message: "Database connection failed"
@@ -91,7 +112,7 @@ app.get("/test-db", async (req, res) => {
     }
 });
 
-// 7. Check database tables
+// 8. Check database tables
 app.get("/check-tables", async (req, res) => {
     try {
         const result = await pool.query(`
@@ -113,16 +134,15 @@ app.get("/check-tables", async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error.message);
+        console.error("Table check error:", error.message);
 
         res.status(500).json({
-            message: "Unable to retrieve tables",
-            error: error.message
+            message: "Unable to retrieve tables"
         });
     }
 });
 
-// 8. Start server
+// 9. Start server
 app.listen(PORT, () => {
     console.log(`CampusSpend server running on port ${PORT}`);
 });
