@@ -1,10 +1,12 @@
 
-const { Pool } = require("pg");
-const types = require("pg").types;
+const { Pool, types } = require("pg");
+
+require("dotenv").config();
 
 // Keep PostgreSQL DATE values as YYYY-MM-DD strings
 types.setTypeParser(1082, value => value);
-require("dotenv").config();
+
+// Required environment variables
 const requiredEnv = [
     "DB_USER",
     "DB_HOST",
@@ -15,26 +17,45 @@ const requiredEnv = [
 
 for (const key of requiredEnv) {
     if (!process.env[key]) {
-        throw new Error(`${key} is missing from the .env file.`);
+        throw new Error(`${key} is missing from environment variables.`);
     }
 }
 
+// PostgreSQL connection pool
 const pool = new Pool({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
     database: process.env.DB_NAME,
     password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT
+    port: Number(process.env.DB_PORT),
+
+    // Neon PostgreSQL SSL connection
+    ssl: {
+        rejectUnauthorized: true
+    },
+
+    // Connection pool settings
+    max: 5,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000
 });
 
 // Check PostgreSQL connection
 pool.connect()
     .then(client => {
-        console.log("PostgreSQL connected successfully!");
+        console.log("Neon PostgreSQL connected successfully!");
         client.release();
     })
     .catch(error => {
-        console.error("PostgreSQL connection error:", error.message);
+        console.error(
+            "PostgreSQL connection error:",
+            error.message
+        );
     });
+
+// Handle unexpected pool errors
+pool.on("error", error => {
+    console.error("Unexpected PostgreSQL pool error:", error.message);
+});
 
 module.exports = pool;
